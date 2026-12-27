@@ -45,6 +45,7 @@ final class RouterModel {
         guard phase == .signedOut, polling == nil else { return }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demo") { return showDemo() }
+        if ProcessInfo.processInfo.arguments.contains("-signin") { return }
         #endif
         if !host.isEmpty, let password = Keychain.password(for: host) {
             run(host: host, password: password, save: false)
@@ -191,6 +192,8 @@ final class RouterModel {
     #if DEBUG
     /// Invented data for checking the layout without a router: run with `-demo`.
     private func showDemo() {
+        if ProcessInfo.processInfo.arguments.contains("-light") { NSApp.appearance = NSAppearance(named: .aqua) }
+        if ProcessInfo.processInfo.arguments.contains("-dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         func mac(_ last: UInt8) -> MACAddress { MACAddress(bytes: [2, 0, 0, 0, 0, last])! }
         units = [
             MeshUnit(id: mac(1), name: "Home", role: .router, isOnline: true, ip: IPv4Address("192.0.2.1"),
@@ -199,16 +202,18 @@ final class RouterModel {
                      firmware: "AFi-ALN-R.4.0.8.0", uptime: .seconds(7_300), backhaulBand: .ghz5, backhaulSignal: -61),
             MeshUnit(id: mac(3), name: "Attic", role: .meshPoint, isOnline: false, model: "AFi-ALN-R"),
         ]
+        let names = ["Laptop", "Phone", "Living Room TV", "Speaker", "Front Camera", "3D Printer", "Tablet", "Watch", "NAS"]
         devices = (0..<40).map { i in
             let wired = i % 4 == 0
             return ClientDevice(
-                id: MACAddress(bytes: [2, 0xaa, 0, 0, 0, UInt8(i)])!, name: i == 5 ? "3D Printer" : "Device \(i + 1)",
+                id: MACAddress(bytes: [2, 0xaa, 0, 0, 0, UInt8(i)])!, name: i < names.count ? names[i] : "Device \(i + 1)",
                 ip: IPv4Address("192.0.2.\(i + 10)"), connection: wired ? .wired : .wifi(i % 3 == 0 ? .ghz2 : .ghz5),
                 network: i % 7 == 1 && !wired ? "IoT" : nil, unitName: i % 2 == 0 ? "Home" : "Office",
                 signal: wired ? nil : 100 - i, bytesFromDevice: wired ? nil : min(Int64(i) * 9_000_000, ClientDevice.byteCounterLimit),
                 bytesToDevice: wired ? nil : min(Int64(i) * 170_000_000, ClientDevice.byteCounterLimit))
         }
         internet = InternetStatus(health: .online, provider: "Example ISP")
+        devices[6].isPaused = true
         samples = (0..<100).map { i in
             Sample(date: .now.addingTimeInterval(Double(i - 100) * 3), throughput: Throughput(
                 downKbps: Int(40_000 + 30_000 * sin(Double(i) / 9)), upKbps: Int(9_000 + 4_000 * cos(Double(i) / 6))))

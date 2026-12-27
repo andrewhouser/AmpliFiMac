@@ -47,15 +47,20 @@ struct DevicesView: View {
     private func list(_ rows: [ClientDevice]) -> some View {
         Table(rows, selection: $selection, sortOrder: $order) {
             TableColumn("Name", value: \.name, comparator: .localizedStandard) { d in
-                HStack(spacing: 4) {
+                HStack(spacing: 8) {
+                    Image(systemName: d.symbol)
+                        .foregroundStyle(d.isPaused ? Color.secondary : Color.download)
+                        .frame(width: 22)
+                        .accessibilityHidden(true)
                     Text(d.name)
                     if d.isPaused {
                         Image(systemName: "pause.circle.fill").foregroundStyle(.orange).accessibilityLabel("Internet paused")
                     }
                 }
+                .padding(.vertical, 4)
                 .help(d.isPaused ? "Internet paused" : d.hostName ?? d.name)
             }
-            .width(min: 100, ideal: 140)
+            .width(min: 100, ideal: 170)
             TableColumn("IP Address", value: \.ipOrder) { d in
                 Text(d.ip?.description ?? "—").monospacedDigit()
             }
@@ -69,9 +74,16 @@ struct DevicesView: View {
             TableColumn("Unit", value: \.unitText) { Text($0.unitText) }
                 .width(min: 60, ideal: 85)
             TableColumn("Signal", value: \.signalOrder) { d in
-                Text(d.signalText).monospacedDigit()
+                HStack(spacing: 5) {
+                    if let signal = d.signal, signal >= 0 {
+                        Image(systemName: "wifi", variableValue: Double(signal) / 100)
+                            .foregroundStyle(signal >= 60 ? .green : signal >= 35 ? .yellow : .orange)
+                            .accessibilityHidden(true)
+                    }
+                    Text(d.signalText).monospacedDigit()
+                }
             }
-            .width(45)
+            .width(66)
             TableColumn("Down", value: \.downOrder) { usage($0.bytesToDevice) }
                 .width(66)
             TableColumn("Up", value: \.upOrder) { usage($0.bytesFromDevice) }

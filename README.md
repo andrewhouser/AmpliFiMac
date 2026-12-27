@@ -12,7 +12,7 @@ xcodebuild -scheme AmpliFiMac -derivedDataPath build build
 open build/Build/Products/Debug/AmpliFiMac.app
 ```
 
-On first launch, allow Local Network access, then enter the router's admin password (the one set in the AmpliFi app). Debug builds accept `-demo` to show invented data instead of connecting.
+On first launch, allow Local Network access, then enter the router's admin password (the one set in the AmpliFi app). Debug builds accept `-demo` to show invented data instead of connecting (add `-light` or `-dark` to force an appearance), and `-signin` to open on the sign-in screen.
 
 ## Test
 
@@ -26,8 +26,8 @@ The tests play the router's side of the protocol in memory, using invented names
 
 ## What it shows
 
-- **Overview:** internet status, download and upload over the last 5 minutes, and each router and mesh point with its address, uptime, firmware and wireless link.
-- **Devices:** name, IP, MAC, connection, unit, signal, and data down and up. Search by any of them (a MAC works with or without colons), sort by any column, and double-click or press ⌘C to copy the IP.
+- **Overview:** a map from the internet through the router to each mesh point, with addresses, uptime, device counts and wireless links (point at a unit for its firmware), and download and upload over the last 5 minutes.
+- **Devices:** name, IP, MAC, connection, unit, signal, and data down and up. Search by any of them (a MAC works with or without colons), sort by any column, and double-click or press ⌘C to copy the IP. The icons are guesses from each device's name.
 - **Device menu, or right-click a device:** copy its details, rename it, or pause and resume its internet access. Paused devices have an orange pause icon.
 - **Router > Show Diagnostics:** the structure of the router's replies with names, addresses and other text removed. Numbers are kept.
 

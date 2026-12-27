@@ -14,9 +14,9 @@ struct SignInView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: "wifi.router")
-                .font(.system(size: 44))
-                .foregroundStyle(.tint)
+            Image(nsImage: NSImage(named: "AppIcon") ?? NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 112, height: 112)
                 .accessibilityHidden(true)
             VStack(spacing: 4) {
                 Text(routers.first.map { "Sign in to \($0.name)" } ?? "Sign in to your router").font(.title2.bold())
@@ -31,6 +31,8 @@ struct SignInView: View {
             .formStyle(.columns)
             .textFieldStyle(.roundedBorder)
             .frame(width: 320)
+            .padding(20)
+            .card()
             .disabled(model.phase == .connecting)
 
             if let error = model.signInError {
