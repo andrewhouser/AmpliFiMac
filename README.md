@@ -47,7 +47,7 @@ The older web interface (`https://<router>/info.php`) was not used because it se
 - Checked only on an AmpliFi Alien mesh with firmware 4.0.8. Other models and versions may answer differently.
 - Signal is the router's own 0–100 score for a device, not dBm. The links between units are in dBm.
 - Usage is only for Wi-Fi devices, and one of the router's counters stops at 4.29 GB in each direction. The app uses the larger counter when the router sends one, and otherwise shows "≥ 4.29 GB". When the counts reset is unconfirmed.
-- Renaming, pausing and resuming were each accepted by a real router, which then reported the new name and paused state. That a paused device actually loses internet is unconfirmed: a paused printer still reported its cloud connection as up after about 3 minutes.
+- Renaming, pausing and resuming were each accepted by a real router, which then reported the new name and paused state. A paused phone lost internet access. A paused printer still reported its cloud connection as up after about 3 minutes, so connections that are already open may last a while.
 - The list shows connected devices, not past ones.
 - A firmware update could change the protocol without notice.
 - If the router rejects the password, the app stops and asks again rather than retrying.
