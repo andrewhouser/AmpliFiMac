@@ -77,9 +77,9 @@ public struct ClientDevice: Identifiable, Hashable, Sendable {
     /// "Guest", "IoT" and so on; nil for the main network and wired devices.
     public var network: String?
     public var unitName: String?
-    /// As reported by the router.
+    /// A 0-100 score on Alien 4.0.8; not dBm.
     public var signal: Int?
-    /// Bytes the unit has received from and sent to the device since it joined.
+    /// Bytes the device has sent and received, as counted by its unit.
     public var bytesFromDevice: Int64?
     public var bytesToDevice: Int64?
 
@@ -99,9 +99,8 @@ public struct ClientDevice: Identifiable, Hashable, Sendable {
     }
 
     public var mac: MACAddress { id }
-    public var totalBytes: Int64? {
-        bytesFromDevice == nil && bytesToDevice == nil ? nil : (bytesFromDevice ?? 0) + (bytesToDevice ?? 0)
-    }
+    /// The router's 32-bit byte counters stop here instead of wrapping.
+    public static let byteCounterLimit = Int64(UInt32.max)
 
     /// Whether every word of the query appears somewhere useful.
     public func matches(_ query: String) -> Bool {

@@ -77,9 +77,9 @@ struct ParsingTests {
         let camera = devices[1]
         #expect(camera.connection == .wifi(.ghz5) && camera.unitName == "Hall" && camera.signal == -55)
         #expect(camera.ip == IPv4Address("192.0.2.22") && camera.network == nil)
-        #expect(camera.bytesFromDevice == 1000 && camera.bytesToDevice == 9000 && camera.totalBytes == 10_000)
+        #expect(camera.bytesToDevice == 1000 && camera.bytesFromDevice == 9000)
         #expect(devices[2].connection == .wired && devices[2].signal == nil && devices[2].unitName == "Home")
-        #expect(devices[2].totalBytes == nil)
+        #expect(devices[2].bytesToDevice == nil && devices[2].bytesFromDevice == nil)
         #expect(devices[3].network == "Guest" && devices[3].ip == IPv4Address("192.0.2.99") && devices[3].unitName == "Home")
     }
 

@@ -8,7 +8,7 @@ struct AmpliFiMacApp: App {
         Window("AmpliFiMac", id: "main") {
             RootView()
                 .environment(model)
-                .frame(minWidth: 760, minHeight: 460)
+                .frame(minWidth: 820, minHeight: 460)
                 .task { await model.start() }
         }
         .defaultSize(width: 1140, height: 640)
@@ -59,7 +59,7 @@ struct RootView: View {
                         .badge(model.devices.count)
                         .tag(Section.devices)
                 }
-                .navigationSplitViewColumnWidth(min: 160, ideal: 180)
+                .navigationSplitViewColumnWidth(min: 130, ideal: 150)
             } detail: {
                 VStack(spacing: 0) {
                     StatusBanner()

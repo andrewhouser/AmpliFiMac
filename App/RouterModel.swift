@@ -185,8 +185,8 @@ final class RouterModel {
                 id: MACAddress(bytes: [2, 0xaa, 0, 0, 0, UInt8(i)])!, name: i == 5 ? "3D Printer" : "Device \(i + 1)",
                 ip: IPv4Address("192.0.2.\(i + 10)"), connection: wired ? .wired : .wifi(i % 3 == 0 ? .ghz2 : .ghz5),
                 network: i % 7 == 1 && !wired ? "IoT" : nil, unitName: i % 2 == 0 ? "Home" : "Office",
-                signal: wired ? nil : -40 - i, bytesFromDevice: wired ? nil : Int64(i) * 9_000_000,
-                bytesToDevice: wired ? nil : Int64(i) * 70_000_000)
+                signal: wired ? nil : 100 - i, bytesFromDevice: wired ? nil : min(Int64(i) * 9_000_000, ClientDevice.byteCounterLimit),
+                bytesToDevice: wired ? nil : min(Int64(i) * 170_000_000, ClientDevice.byteCounterLimit))
         }
         internet = InternetStatus(health: .online, provider: "Example ISP")
         samples = (0..<100).map { i in

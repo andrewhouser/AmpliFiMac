@@ -37,8 +37,8 @@ enum Parse {
         var band: Band
         var network: Int64
         var signal: Int?
-        var received: Int64?
-        var sent: Int64?
+        var toDevice: Int64?
+        var fromDevice: Int64?
         var ip: IPv4Address?
         var hostName: String?
         var description: String?
@@ -57,9 +57,11 @@ enum Parse {
                     for (client, o) in clients.map ?? [:] {
                         guard let mac = client.mac, o.map != nil,
                               let bandCode = band.int, let networkCode = network.int else { continue }
+                        // "rx" (5) and "tx" (6) are from the device's side. Measured on
+                        // Alien 4.0.8: fetching 4.9 MB from a printer raised 6, not 5.
                         out.append(Association(
                             mac: mac, unit: unit, band: Band(code: bandCode), network: networkCode,
-                            signal: o[3]?.int.map { Int($0) }, received: o[5]?.int, sent: o[6]?.int,
+                            signal: o[3]?.int.map { Int($0) }, toDevice: o[5]?.int, fromDevice: o[6]?.int,
                             ip: o[15]?.ip, hostName: o[17]?.text, description: o[18]?.text))
                     }
                 }
@@ -112,8 +114,8 @@ enum Parse {
             if d.connection.isWiFi {
                 d.network = networkName(a.network)
                 d.signal = a.signal
-                d.bytesFromDevice = a.received
-                d.bytesToDevice = a.sent
+                d.bytesFromDevice = a.fromDevice
+                d.bytesToDevice = a.toDevice
                 d.unitName = a.unit.flatMap { unitNames[$0] } ?? d.unitName ?? routerName
             }
             d.ip = d.ip ?? a.ip

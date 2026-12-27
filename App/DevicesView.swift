@@ -28,27 +28,27 @@ struct DevicesView: View {
             TableColumn("Name", value: \.name, comparator: .localizedStandard) { d in
                 Text(d.name).help(d.hostName ?? d.name)
             }
-            .width(min: 120, ideal: 210)
+            .width(min: 100, ideal: 140)
             TableColumn("IP Address", value: \.ipOrder) { d in
                 Text(d.ip?.description ?? "—").monospacedDigit()
             }
-            .width(min: 95, ideal: 110)
+            .width(105)
             TableColumn("MAC Address", value: \.mac) { d in
-                Text(d.mac.description).font(.body.monospaced())
+                Text(d.mac.description).font(.callout.monospaced())
             }
-            .width(min: 140, ideal: 155)
+            .width(130)
             TableColumn("Connection", value: \.connectionText) { Text($0.connectionText) }
-                .width(min: 80, ideal: 145)
+                .width(min: 80, ideal: 100)
             TableColumn("Unit", value: \.unitText) { Text($0.unitText) }
-                .width(min: 60, ideal: 100)
+                .width(min: 60, ideal: 85)
             TableColumn("Signal", value: \.signalOrder) { d in
                 Text(d.signalText).monospacedDigit()
             }
-            .width(min: 55, ideal: 70)
-            TableColumn("Usage", value: \.usageOrder) { d in
-                Text(d.usageText).monospacedDigit().help(d.usageHelp)
-            }
-            .width(min: 60, ideal: 80)
+            .width(45)
+            TableColumn("Down", value: \.downOrder) { usage($0.bytesToDevice) }
+                .width(66)
+            TableColumn("Up", value: \.upOrder) { usage($0.bytesFromDevice) }
+                .width(66)
         }
         .contextMenu(forSelectionType: ClientDevice.ID.self) { ids in
             Button("Copy IP Address") { copy(ids) { $0.ip?.description } }
@@ -83,6 +83,14 @@ struct DevicesView: View {
         .navigationSubtitle(rows.count == model.devices.count ? "\(rows.count) connected" : "\(rows.count) of \(model.devices.count)")
     }
 
+    private func usage(_ bytes: Int64?) -> some View {
+        let capped = bytes.map { $0 >= ClientDevice.byteCounterLimit } ?? false
+        return Text(bytes.map { (capped ? "≥ " : "") + $0.formatted(.byteCount(style: .file)) } ?? "—")
+            .monospacedDigit()
+            .help(bytes == nil ? "The router only counts usage for Wi-Fi devices."
+                : capped ? "The router stops counting at this amount." : "As counted by the unit it is connected to")
+    }
+
     private func values(_ ids: Set<ClientDevice.ID>, _ field: (ClientDevice) -> String?) -> String {
         rows.filter { ids.contains($0.id) }.compactMap(field).joined(separator: "\n")
     }
@@ -98,16 +106,10 @@ struct DevicesView: View {
 private extension ClientDevice {
     var ipOrder: UInt32 { ip?.value ?? .max }
     var signalOrder: Int { signal ?? .min }
-    var usageOrder: Int64 { totalBytes ?? -1 }
+    var downOrder: Int64 { bytesToDevice ?? -1 }
+    var upOrder: Int64 { bytesFromDevice ?? -1 }
     var unitText: String { unitName ?? "—" }
     var connectionText: String { [connection.description, network].compactMap(\.self).joined(separator: " · ") }
-    /// The router reports dBm on some firmware and a score on others.
-    var signalText: String { signal.map { $0 < 0 ? "\($0) dBm" : "\($0)" } ?? "—" }
-    var usageText: String { totalBytes?.formatted(.byteCount(style: .file)) ?? "—" }
-    var usageHelp: String {
-        guard totalBytes != nil else { return "The router only counts usage for Wi-Fi devices." }
-        let down = (bytesToDevice ?? 0).formatted(.byteCount(style: .file))
-        let up = (bytesFromDevice ?? 0).formatted(.byteCount(style: .file))
-        return "Since it joined: \(down) down, \(up) up"
-    }
+    /// Alien 4.0.8 reports a 0–100 score. Negative values would be dBm.
+    var signalText: String { signal.map { $0 < 0 ? "\($0) dBm" : "\($0)%" } ?? "—" }
 }
