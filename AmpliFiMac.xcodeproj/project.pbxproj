@@ -1,0 +1,365 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0EF46D1D2A359231C41E5050 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 861029E0F0B851D75F0E03C8 /* OverviewView.swift */; };
+		26BE90BAD3713E9A0EEF9628 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D39D9568DF6931AC3FC73F8A /* SignInView.swift */; };
+		552EC404E063B7A610FF6A88 /* AmpliFiKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1F186257692D77615D6BE3F6 /* AmpliFiKit */; };
+		753D675D9801123CE132FD33 /* AmpliFiMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 909D93443EBE06AEBE63F017 /* AmpliFiMacApp.swift */; };
+		BC757AFCAA46945A514364BA /* DevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C772A17943AC84448BEC1D /* DevicesView.swift */; };
+		D6A20478FEBA87563381C2C8 /* RouterModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6125FE3A6790BBEEB451DA91 /* RouterModel.swift */; };
+		DFECA984EE37A1DD604DBFFC /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82F3CF2D9C250825A4A174DC /* Keychain.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1A4425ACEEC61A865E072700 /* AmpliFiMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AmpliFiMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		250E6751ABA028C9392A2C2D /* AmpliFiMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AmpliFiMac.entitlements; sourceTree = "<group>"; };
+		6125FE3A6790BBEEB451DA91 /* RouterModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterModel.swift; sourceTree = "<group>"; };
+		76C772A17943AC84448BEC1D /* DevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesView.swift; sourceTree = "<group>"; };
+		82F3CF2D9C250825A4A174DC /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		8443F5154453F211D853DF2B /* AmpliFiKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AmpliFiKit; path = AmpliFiKit; sourceTree = SOURCE_ROOT; };
+		861029E0F0B851D75F0E03C8 /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
+		909D93443EBE06AEBE63F017 /* AmpliFiMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmpliFiMacApp.swift; sourceTree = "<group>"; };
+		D39D9568DF6931AC3FC73F8A /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5315846282C6EB9EA782AC9F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				552EC404E063B7A610FF6A88 /* AmpliFiKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		49737B948E0FBD02E45442E6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1A4425ACEEC61A865E072700 /* AmpliFiMac.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6E27B92EC3A7C2BECCC3F6F7 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				250E6751ABA028C9392A2C2D /* AmpliFiMac.entitlements */,
+				909D93443EBE06AEBE63F017 /* AmpliFiMacApp.swift */,
+				76C772A17943AC84448BEC1D /* DevicesView.swift */,
+				82F3CF2D9C250825A4A174DC /* Keychain.swift */,
+				861029E0F0B851D75F0E03C8 /* OverviewView.swift */,
+				6125FE3A6790BBEEB451DA91 /* RouterModel.swift */,
+				D39D9568DF6931AC3FC73F8A /* SignInView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		7293165D26C7B85F293A3105 = {
+			isa = PBXGroup;
+			children = (
+				6E27B92EC3A7C2BECCC3F6F7 /* App */,
+				F9FC9C8A04F86F3F8F40F110 /* Packages */,
+				49737B948E0FBD02E45442E6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F9FC9C8A04F86F3F8F40F110 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				8443F5154453F211D853DF2B /* AmpliFiKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		844450D90631520C48068A64 /* AmpliFiMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 44EA6920736559AE786DC169 /* Build configuration list for PBXNativeTarget "AmpliFiMac" */;
+			buildPhases = (
+				0BA68E4296CAE894996EFC48 /* Sources */,
+				5315846282C6EB9EA782AC9F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AmpliFiMac;
+			packageProductDependencies = (
+				1F186257692D77615D6BE3F6 /* AmpliFiKit */,
+			);
+			productName = AmpliFiMac;
+			productReference = 1A4425ACEEC61A865E072700 /* AmpliFiMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		01D0E4FA9BC153E8C572085A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					844450D90631520C48068A64 = {
+						DevelopmentTeam = 47A87M9KU5;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = E172979BFC7E5B2EF7D1AE0B /* Build configuration list for PBXProject "AmpliFiMac" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7293165D26C7B85F293A3105;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				FC9A79028948A0463BC4401B /* XCLocalSwiftPackageReference "AmpliFiKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 49737B948E0FBD02E45442E6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				844450D90631520C48068A64 /* AmpliFiMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0BA68E4296CAE894996EFC48 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				753D675D9801123CE132FD33 /* AmpliFiMacApp.swift in Sources */,
+				BC757AFCAA46945A514364BA /* DevicesView.swift in Sources */,
+				DFECA984EE37A1DD604DBFFC /* Keychain.swift in Sources */,
+				0EF46D1D2A359231C41E5050 /* OverviewView.swift in Sources */,
+				D6A20478FEBA87563381C2C8 /* RouterModel.swift in Sources */,
+				26BE90BAD3713E9A0EEF9628 /* SignInView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2A59FE0AEE7710CDAE80A034 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/AmpliFiMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 47A87M9KU5;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = AmpliFiMac;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "AmpliFiMac connects to your AmpliFi router to show its status and connected devices.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.houser.amplifimac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		43F51ABE7FBDB26B46CB9CDD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		896BCD56A23A9AE40383719D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		986FEA4BE6AE9EC3945EAD79 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/AmpliFiMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 47A87M9KU5;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = AmpliFiMac;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "AmpliFiMac connects to your AmpliFi router to show its status and connected devices.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.houser.amplifimac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		44EA6920736559AE786DC169 /* Build configuration list for PBXNativeTarget "AmpliFiMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				986FEA4BE6AE9EC3945EAD79 /* Debug */,
+				2A59FE0AEE7710CDAE80A034 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E172979BFC7E5B2EF7D1AE0B /* Build configuration list for PBXProject "AmpliFiMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				896BCD56A23A9AE40383719D /* Debug */,
+				43F51ABE7FBDB26B46CB9CDD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		FC9A79028948A0463BC4401B /* XCLocalSwiftPackageReference "AmpliFiKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = AmpliFiKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1F186257692D77615D6BE3F6 /* AmpliFiKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AmpliFiKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 01D0E4FA9BC153E8C572085A /* Project object */;
+}

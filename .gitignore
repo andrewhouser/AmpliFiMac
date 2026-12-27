@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+# Never commit router captures or diagnostics exports
+captures/
+*-diagnostics.txt
+.claude/

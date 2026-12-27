@@ -1,0 +1,44 @@
+name: AmpliFiMac
+options:
+  bundleIdPrefix: com.houser
+  deploymentTarget:
+    macOS: "14.0"
+packages:
+  AmpliFiKit:
+    path: AmpliFiKit
+targets:
+  AmpliFiMac:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: AmpliFiKit
+    entitlements:
+      path: App/AmpliFiMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        # Needed to receive the units' answers to a discovery broadcast.
+        com.apple.security.network.server: true
+        com.apple.security.files.user-selected.read-write: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.houser.amplifimac
+        DEVELOPMENT_TEAM: 47A87M9KU5
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "6.0"
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: AmpliFiMac
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: AmpliFiMac connects to your AmpliFi router to show its status and connected devices.
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+schemes:
+  AmpliFiMac:
+    build:
+      targets:
+        AmpliFiMac: all
+    test:
+      targets:
+        - package: AmpliFiKit/AmpliFiKitTests
