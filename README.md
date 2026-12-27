@@ -28,7 +28,7 @@ The tests play the router's side of the protocol in memory, using invented names
 
 - **Overview:** internet status, download and upload over the last 5 minutes, and each router and mesh point with its address, uptime, firmware and wireless link.
 - **Devices:** name, IP, MAC, connection, unit, signal, and data down and up. Search by any of them (a MAC works with or without colons), sort by any column, and double-click or press ⌘C to copy the IP.
-- **Device menu, or right-click a device:** copy its details, rename it, or pause and resume its internet access.
+- **Device menu, or right-click a device:** copy its details, rename it, or pause and resume its internet access. Paused devices have an orange pause icon.
 - **Router > Show Diagnostics:** the structure of the router's replies with names, addresses and other text removed. Numbers are kept.
 
 ## How it works
@@ -47,8 +47,7 @@ The older web interface (`https://<router>/info.php`) was not used because it se
 - Checked only on an AmpliFi Alien mesh with firmware 4.0.8. Other models and versions may answer differently.
 - Signal is the router's own 0–100 score for a device, not dBm. The links between units are in dBm.
 - Usage is only for Wi-Fi devices, and one of the router's counters stops at 4.29 GB in each direction. The app uses the larger counter when the router sends one, and otherwise shows "≥ 4.29 GB". When the counts reset is unconfirmed.
-- Renaming, pausing and resuming have only been tested against the simulated router, not a real one.
-- The router has not been seen to report whether a device is paused, so the app offers both Pause and Resume and shows no paused state.
+- Renaming, pausing and resuming were each accepted by a real router, which then reported the new name and paused state. That a paused device actually loses internet is unconfirmed: a paused printer still reported its cloud connection as up after about 3 minutes.
 - The list shows connected devices, not past ones.
 - A firmware update could change the protocol without notice.
 - If the router rejects the password, the app stops and asks again rather than retrying.

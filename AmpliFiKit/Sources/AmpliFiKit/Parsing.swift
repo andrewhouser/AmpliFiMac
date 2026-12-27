@@ -106,6 +106,8 @@ enum Parse {
             devices[mac] = ClientDevice(
                 id: mac, name: f["description"]?.text ?? host ?? "", hostName: host, ip: f["ip"]?.ip,
                 connection: connection, unitName: unit)
+            // Present only while the device is paused.
+            devices[mac]?.isPaused = f["wan_paused"] == .bool(true)
         }
 
         for a in associations where !internalNetworks.contains(a.network) && !unitMACs.contains(a.mac) {

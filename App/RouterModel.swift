@@ -85,6 +85,7 @@ final class RouterModel {
 
     func setPaused(_ device: ClientDevice, _ paused: Bool) async throws {
         try await connected().setPaused(device.mac, paused)
+        try await refreshDevices()
     }
 
     private func connected() throws -> RouterClient {

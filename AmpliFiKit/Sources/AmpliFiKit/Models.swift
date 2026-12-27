@@ -82,6 +82,7 @@ public struct ClientDevice: Identifiable, Hashable, Sendable {
     /// Bytes the device has sent and received, as counted by its unit.
     public var bytesFromDevice: Int64?
     public var bytesToDevice: Int64?
+    public var isPaused = false
 
     public init(id: MACAddress, name: String, hostName: String? = nil, ip: IPv4Address? = nil, connection: Connection,
                 network: String? = nil, unitName: String? = nil, signal: Int? = nil,

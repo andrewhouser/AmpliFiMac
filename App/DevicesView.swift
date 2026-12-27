@@ -36,7 +36,7 @@ struct DevicesView: View {
                 }
                 .pickerStyle(.segmented)
             }
-            .onChange(of: selection, initial: true) {
+            .onChange(of: [selection, Set(model.devices.filter(\.isPaused).map(\.id))], initial: true) {
                 model.deviceMenu = selection.isEmpty ? nil : { AnyView(menu(selection)) }
             }
             .onDisappear { model.deviceMenu = nil }
@@ -47,7 +47,13 @@ struct DevicesView: View {
     private func list(_ rows: [ClientDevice]) -> some View {
         Table(rows, selection: $selection, sortOrder: $order) {
             TableColumn("Name", value: \.name, comparator: .localizedStandard) { d in
-                Text(d.name).help(d.hostName ?? d.name)
+                HStack(spacing: 4) {
+                    Text(d.name)
+                    if d.isPaused {
+                        Image(systemName: "pause.circle.fill").foregroundStyle(.orange).accessibilityLabel("Internet paused")
+                    }
+                }
+                .help(d.isPaused ? "Internet paused" : d.hostName ?? d.name)
             }
             .width(min: 100, ideal: 140)
             TableColumn("IP Address", value: \.ipOrder) { d in
@@ -103,9 +109,11 @@ struct DevicesView: View {
                 newName = device.name
                 renaming = device
             }
-            // The router does not say whether a device is paused, so both are offered.
-            Button("Pause Internet…") { pausing = device }
-            Button("Resume Internet") { change { try await model.setPaused(device, false) } }
+            if device.isPaused {
+                Button("Resume Internet") { change { try await model.setPaused(device, false) } }
+            } else {
+                Button("Pause Internet…") { pausing = device }
+            }
         }
     }
 

@@ -57,7 +57,7 @@ struct ParsingTests {
 
     @Test func clientsFromBothLists() throws {
         let list = try WireValue(json: Data("""
-            {"02:aa:00:00:00:01": {"connection": "wireless", "peer": "02:00:00:00:00:02", "host_name": "cam1", "description": "Camera", "ip": "192.0.2.22"},
+            {"02:aa:00:00:00:01": {"connection": "wireless", "peer": "02:00:00:00:00:02", "host_name": "cam1", "description": "Camera", "ip": "192.0.2.22", "wan_paused": true},
              "02:aa:00:00:00:02": {"connection": "ethernet", "host_name": "laptop", "ip": "192.0.2.23", "port": 0},
              "02:aa:00:00:00:03": {"connection": "ethernet", "port": 1}}
             """.utf8))
@@ -73,6 +73,8 @@ struct ParsingTests {
         )
         let devices = try Parse.clients(list, associations: wifi, units: Self.units)
         #expect(devices.map(\.name) == ["02:aa:00:00:00:03", "Camera", "laptop", "tv"])
+
+        #expect(devices.map(\.isPaused) == [false, true, false, false])
 
         let camera = devices[1]
         #expect(camera.connection == .wifi(.ghz5) && camera.unitName == "Hall" && camera.signal == -55)
