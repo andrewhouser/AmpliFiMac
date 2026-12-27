@@ -8,6 +8,11 @@ struct DevicesView: View {
     @State private var selection: Set<ClientDevice.ID> = []
     @State private var order = [KeyPathComparator(\ClientDevice.name, comparator: .localizedStandard)]
 
+    @State private var renaming: ClientDevice?
+    @State private var newName = ""
+    @State private var pausing: ClientDevice?
+    @State private var failure: String?
+
     enum Filter: String, CaseIterable { case all = "All", wifi = "Wi-Fi", wired = "Ethernet" }
 
     private var rows: [ClientDevice] {
@@ -23,7 +28,23 @@ struct DevicesView: View {
     }
 
     var body: some View {
-        let rows = rows
+        dialogs(on: list(rows))
+            .searchable(text: $query, prompt: "Name, IP or MAC")
+            .toolbar {
+                Picker("Connection", selection: $filter) {
+                    ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
+                }
+                .pickerStyle(.segmented)
+            }
+            .onChange(of: selection, initial: true) {
+                model.deviceMenu = selection.isEmpty ? nil : { AnyView(menu(selection)) }
+            }
+            .onDisappear { model.deviceMenu = nil }
+            .navigationTitle("Devices")
+            .navigationSubtitle(rows.count == model.devices.count ? "\(rows.count) connected" : "\(rows.count) of \(model.devices.count)")
+    }
+
+    private func list(_ rows: [ClientDevice]) -> some View {
         Table(rows, selection: $selection, sortOrder: $order) {
             TableColumn("Name", value: \.name, comparator: .localizedStandard) { d in
                 Text(d.name).help(d.hostName ?? d.name)
@@ -51,9 +72,7 @@ struct DevicesView: View {
                 .width(66)
         }
         .contextMenu(forSelectionType: ClientDevice.ID.self) { ids in
-            Button("Copy IP Address") { copy(ids) { $0.ip?.description } }
-            Button("Copy MAC Address") { copy(ids) { $0.mac.description } }
-            Button("Copy Name") { copy(ids) { $0.name } }
+            menu(ids)
         } primaryAction: { ids in
             copy(ids) { $0.ip?.description }
         }
@@ -72,19 +91,53 @@ struct DevicesView: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: "Name, IP or MAC")
-        .toolbar {
-            Picker("Connection", selection: $filter) {
-                ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
+    }
+
+    @ViewBuilder private func menu(_ ids: Set<ClientDevice.ID>) -> some View {
+        Button("Copy IP Address") { copy(ids) { $0.ip?.description } }
+        Button("Copy MAC Address") { copy(ids) { $0.mac.description } }
+        Button("Copy Name") { copy(ids) { $0.name } }
+        if ids.count == 1, let device = rows.first(where: { ids.contains($0.id) }) {
+            Divider()
+            Button("Rename…") {
+                newName = device.name
+                renaming = device
             }
-            .pickerStyle(.segmented)
+            // The router does not say whether a device is paused, so both are offered.
+            Button("Pause Internet…") { pausing = device }
+            Button("Resume Internet") { change { try await model.setPaused(device, false) } }
         }
-        .navigationTitle("Devices")
-        .navigationSubtitle(rows.count == model.devices.count ? "\(rows.count) connected" : "\(rows.count) of \(model.devices.count)")
+    }
+
+    private func dialogs(on content: some View) -> some View {
+        content
+        .alert("Rename “\(renaming?.name ?? "")”", isPresented: isShowing($renaming), presenting: renaming) { device in
+            TextField("Name", text: $newName)
+            Button("Rename") {
+                let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !name.isEmpty && name != device.name { change { try await model.rename(device, to: name) } }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in Text("The name is saved on the router.") }
+        .confirmationDialog("Pause internet for “\(pausing?.name ?? "")”?", isPresented: isShowing($pausing), presenting: pausing) { device in
+            Button("Pause Internet") { change { try await model.setPaused(device, true) } }
+        } message: { device in
+            Text((device.isThisMac ? "This is the Mac you are using. " : "")
+                + "It stays offline until you choose Resume Internet.")
+        }
+        .alert("The change didn’t work", isPresented: isShowing($failure), presenting: failure) { _ in } message: { Text($0) }
+    }
+
+    private func change(_ work: @escaping () async throws -> Void) {
+        Task { do { try await work() } catch { failure = error.localizedDescription } }
+    }
+
+    private func isShowing<T>(_ item: Binding<T?>) -> Binding<Bool> {
+        Binding { item.wrappedValue != nil } set: { if !$0 { item.wrappedValue = nil } }
     }
 
     private func usage(_ bytes: Int64?) -> some View {
-        let capped = bytes.map { $0 >= ClientDevice.byteCounterLimit } ?? false
+        let capped = bytes.map { $0 == ClientDevice.byteCounterLimit } ?? false
         return Text(bytes.map { (capped ? "≥ " : "") + $0.formatted(.byteCount(style: .file)) } ?? "—")
             .monospacedDigit()
             .help(bytes == nil ? "The router only counts usage for Wi-Fi devices."
@@ -104,6 +157,7 @@ struct DevicesView: View {
 }
 
 private extension ClientDevice {
+    var isThisMac: Bool { ip.map { Host.current().addresses.contains($0.description) } ?? false }
     var ipOrder: UInt32 { ip?.value ?? .max }
     var signalOrder: Int { signal ?? .min }
     var downOrder: Int64 { bytesToDevice ?? -1 }

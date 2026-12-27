@@ -1,9 +1,13 @@
+import SwiftUI
 import AmpliFiKit
 import Foundation
 import Observation
 
 @MainActor @Observable
 final class RouterModel {
+    /// Commands for the selected device, set by the device list for the menu bar.
+    var deviceMenu: (() -> AnyView)?
+
     enum Phase: Equatable {
         case signedOut
         case connecting
@@ -74,9 +78,24 @@ final class RouterModel {
         phase = .signedOut
     }
 
+    func rename(_ device: ClientDevice, to name: String) async throws {
+        try await connected().rename(device.mac, to: name)
+        try await refreshDevices()
+    }
+
+    func setPaused(_ device: ClientDevice, _ paused: Bool) async throws {
+        try await connected().setPaused(device.mac, paused)
+    }
+
+    private func connected() throws -> RouterClient {
+        guard let client, phase == .connected else { throw RouterError.disconnected }
+        return client
+    }
+
+    private func refreshDevices() async throws { devices = try await connected().clients(units: units) }
+
     func diagnostics() async throws -> String {
-        guard let client else { throw RouterError.disconnected }
-        return try await client.diagnostics()
+        try await connected().diagnostics()
     }
 
     private func disconnect() {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Typed, read-only access to a router.
+/// Typed access to a router.
 public struct RouterClient: Sendable {
     private let session: RouterSession
 
@@ -78,6 +78,32 @@ public struct RouterClient: Sendable {
         do { return try await session.call(call) } catch RouterError.refused { return .null }
     }
 
+    /// Names a device, keeping its other settings, then checks that the router
+    /// stored it. Alien 4.0.8 keeps names in the access control device table.
+    public func rename(_ mac: MACAddress, to name: String) async throws {
+        let before = try await accessEntry(mac)
+        var fields = before?.fields ?? [:]
+        fields[.string("name")] = .string(name)
+        let key = before?.key ?? .string(mac.description)
+        try await session.write(before == nil ? .addAccessDevice : .modifyAccessDevice, [key: .map(fields)])
+        let after = try await accessEntry(mac)?.fields ?? [:]
+        guard fields.allSatisfy({ after[$0.key] == $0.value }) else {
+            throw RouterError.refused(code: 0, message: "the new name was not stored correctly")
+        }
+    }
+
+    private func accessEntry(_ mac: MACAddress) async throws -> (key: WireValue, fields: [WireValue: WireValue])? {
+        let table = try await session.call(.accessDevices)
+        // Writing on top of a table that could not be read might lose settings.
+        guard table == .null || table.map != nil else { throw RouterError.protocolViolation("device names") }
+        return table.map?.first { $0.key.mac == mac }.map { ($0.key, $0.value.map ?? [:]) }
+    }
+
+    /// Blocks or restores a device's internet access. The local network still works.
+    public func setPaused(_ mac: MACAddress, _ paused: Bool) async throws {
+        try await session.write(.pauseClient, [.string("mac"): .string(mac.description), .string("pause"): .bool(paused)])
+    }
+
     /// The structure of every reply, with names, addresses and text removed,
     /// for working out what a firmware version sends.
     public func diagnostics() async throws -> String {
@@ -97,23 +123,33 @@ public struct RouterClient: Sendable {
 }
 
 enum Diagnostics {
-    static func outline(_ value: WireValue, indent: Int = 1) -> String {
-        let pad = String(repeating: "  ", count: indent)
-        switch value {
-        case .map(let m):
-            let lines = m.map { key, v in (label(key), v) }.sorted { $0.0 < $1.0 }
-            return lines.isEmpty ? pad + "{}\n" : lines.map { key, v in
-                isScalar(v) ? "\(pad)\(key): \(scalar(v))\n" : "\(pad)\(key):\n" + outline(v, indent: indent + 1)
-            }.joined()
-        case .array(let a):
-            return a.isEmpty ? pad + "[]\n" : a.enumerated().map { i, v in
-                isScalar(v) ? "\(pad)[\(i)]: \(scalar(v))\n" : "\(pad)[\(i)]:\n" + outline(v, indent: indent + 1)
-            }.joined()
-        default: return pad + scalar(value) + "\n"
-        }
-    }
+    /// Describes a value. Entries keyed by address are merged into one, with
+    /// how many of them have each field.
+    static func outline(_ value: WireValue, indent: Int = 1) -> String { outline(merging: [value], indent: indent) }
 
-    private static func isScalar(_ v: WireValue) -> Bool { v.map == nil && v.array == nil }
+    private static func outline(merging values: [WireValue], indent: Int) -> String {
+        let pad = String(repeating: "  ", count: indent)
+        var out = ""
+        let scalars = values.filter { $0.map == nil && $0.array == nil }
+        if !scalars.isEmpty { out += pad + scalar(scalars) + "\n" }
+
+        let maps = values.compactMap(\.map)
+        var fields: [String: [WireValue]] = [:]
+        for (key, v) in maps.joined() { fields[label(key), default: []].append(v) }
+        if !maps.isEmpty && fields.isEmpty { out += pad + "{}\n" }
+
+        let arrays = values.compactMap(\.array)
+        for (i, v) in arrays.flatMap({ $0.enumerated() }) { fields["[\(i)]", default: []].append(v) }
+        if !arrays.isEmpty && arrays.allSatisfy(\.isEmpty) { out += pad + "[]\n" }
+
+        for (name, found) in fields.sorted(by: { $0.key.localizedStandardCompare($1.key) == .orderedAscending }) {
+            let count = found.count == 1 && values.count == 1 ? "" : " (\(found.count))"
+            let nested = outline(merging: found, indent: indent + 1)
+            let isLeaf = found.allSatisfy { $0.map == nil && $0.array == nil }
+            out += "\(pad)\(name)\(count):" + (isLeaf ? " " + nested.drop { $0 == " " } : "\n" + nested)
+        }
+        return out
+    }
 
     /// Field names are lowercase identifiers; any other key could identify something.
     private static func label(_ key: WireValue) -> String {
@@ -124,15 +160,20 @@ enum Diagnostics {
         return key.mac != nil ? "<mac>" : "<key>"
     }
 
-    private static func scalar(_ v: WireValue) -> String {
-        switch v {
-        case .null: "null"
-        case .bool(let b): "\(b)"
-        case .int(let i): "int \(i)"
-        case .double(let d): "double \(d)"
-        case .string(let s): "text(\(s.count))"
-        case .binary(let b): "binary(\(b.count))"
-        default: ""
+    private static func scalar(_ values: [WireValue]) -> String {
+        var kinds: Set<String> = []
+        for v in values {
+            switch v {
+            case .null: kinds.insert("null")
+            case .bool(let b): kinds.insert("\(b)")
+            case .string(let s): kinds.insert(s.isEmpty ? "empty text" : "text")
+            case .binary(let b): kinds.insert("binary(\(b.count))")
+            case .double: kinds.insert("double")
+            case .int, .array, .map: break
+            }
         }
+        let ints = values.compactMap { if case .int(let i) = $0 { i } else { nil } }
+        if let low = ints.min(), let high = ints.max() { kinds.insert(low == high ? "int \(low)" : "int \(low) to \(high)") }
+        return kinds.sorted().joined(separator: ", ")
     }
 }

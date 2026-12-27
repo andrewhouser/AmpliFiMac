@@ -57,8 +57,10 @@ struct SessionTests {
         await #expect(throws: RouterError.self) { try await session.call(.internetCheck) }
     }
 
-    /// The first version must not be able to change anything on the router.
-    @Test func everyCallIsAGetter() {
+    /// Widening what the app can change should be a deliberate act.
+    @Test func onlyKnownCallsCanChangeAnything() {
+        #expect(Set(WriteCall.allCases.map(\.method)) == [
+            "AddScheduledAccessControlDevices", "ModifyScheduledAccessControlDevices", "SetWanClientPause"])
         for call in ReadCall.allCases {
             #expect(call.method.hasPrefix("Get") || call == .internetCheck)
         }

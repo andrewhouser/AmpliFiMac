@@ -42,6 +42,8 @@ final class FakeRouter: Transport, @unchecked Sendable {
     private(set) var requests: [String] = []
     private(set) var rawFrames: [Frame] = []
     var lieAboutEvidence = false
+    /// Handles calls ahead of the fixed replies.
+    var handler: ((String, WireValue) -> Reply?)?
     private let stream: AsyncThrowingStream<Frame, Error>
     private let output: AsyncThrowingStream<Frame, Error>.Continuation
     private var iterator: AsyncThrowingStream<Frame, Error>.AsyncIterator
@@ -77,7 +79,7 @@ final class FakeRouter: Transport, @unchecked Sendable {
         let name = "\(iface).\((m["method"] ?? m["property"])!.text!)"
         requests.append(name)
         if name == "Auth.SrpServerAuth" { return authenticate(m["payload"]!["value"]!, id: id) }
-        switch replies[name] ?? .refused {
+        switch handler?(name, m["payload"]?["value"] ?? .null) ?? replies[name] ?? .refused {
         case .json(let j): respond(id, #"{"value":\#(j)}"#)
         case .msgpack(let b): respond(id, #"{"msgpack":"\#(Data(b).base64EncodedString())"}"#)
         case .refused: respond(id, #"{"error":{"code":-3,"msg":"no such method"}}"#)

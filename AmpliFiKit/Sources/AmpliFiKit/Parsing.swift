@@ -57,11 +57,12 @@ enum Parse {
                     for (client, o) in clients.map ?? [:] {
                         guard let mac = client.mac, o.map != nil,
                               let bandCode = band.int, let networkCode = network.int else { continue }
+                        // 29 and 30 are 64-bit versions, sent once 5 and 6 are full.
                         // "rx" (5) and "tx" (6) are from the device's side. Measured on
                         // Alien 4.0.8: fetching 4.9 MB from a printer raised 6, not 5.
                         out.append(Association(
                             mac: mac, unit: unit, band: Band(code: bandCode), network: networkCode,
-                            signal: o[3]?.int.map { Int($0) }, toDevice: o[5]?.int, fromDevice: o[6]?.int,
+                            signal: o[3]?.int.map { Int($0) }, toDevice: (o[29] ?? o[5])?.int, fromDevice: (o[30] ?? o[6])?.int,
                             ip: o[15]?.ip, hostName: o[17]?.text, description: o[18]?.text))
                     }
                 }

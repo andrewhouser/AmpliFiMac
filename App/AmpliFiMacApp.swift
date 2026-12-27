@@ -13,31 +13,28 @@ struct AmpliFiMacApp: App {
         }
         .defaultSize(width: 1140, height: 640)
         .commands { RouterCommands(model: model) }
+
+        Window("Diagnostics", id: "diagnostics") {
+            DiagnosticsView().environment(model)
+        }
+        .defaultSize(width: 620, height: 640)
     }
 }
 
 struct RouterCommands: Commands {
     let model: RouterModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
+        CommandMenu("Device") {
+            if let menu = model.deviceMenu { menu() } else { Text("Select a Device") }
+        }
         CommandMenu("Router") {
-            Button("Export Diagnostics…") { Task { await export() } }
+            Button("Show Diagnostics") { openWindow(id: "diagnostics") }
                 .disabled(model.phase != .connected)
             Divider()
             Button("Sign Out") { model.signOut() }
                 .disabled(model.phase == .signedOut)
-        }
-    }
-
-    private func export() async {
-        do {
-            let text = try await model.diagnostics()
-            let panel = NSSavePanel()
-            panel.nameFieldStringValue = "amplifi-diagnostics.txt"
-            guard panel.runModal() == .OK, let url = panel.url else { return }
-            try text.write(to: url, atomically: true, encoding: .utf8)
-        } catch {
-            NSAlert(error: error).runModal()
         }
     }
 }

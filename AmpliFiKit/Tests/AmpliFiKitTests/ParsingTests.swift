@@ -90,6 +90,14 @@ struct ParsingTests {
         #expect(a.unit == nil && a.band == .ghz2 && a.signal == 40)
     }
 
+    @Test func fullCountersReplaceCappedOnes() throws {
+        func big(_ v: UInt64) -> [UInt8] { [0xcf] + withUnsafeBytes(of: v.bigEndian, Array.init) }
+        let options = Pack.map((Pack.int(5), Pack.int(Int(UInt32.max))), (Pack.int(6), Pack.int(7)), (Pack.int(29), big(146_603_078_843)))
+        let value = try WireValue(msgpack: Pack.map((Pack.int(2), Pack.map((Pack.int(3), Pack.map((Pack.bin(Self.hall.bytes), options)))))))
+        let a = try #require(Parse.associations(value).first)
+        #expect(a.toDevice == 146_603_078_843 && a.fromDevice == 7)
+    }
+
     @Test func clientListEdgeCases() throws {
         #expect(try Parse.clients(.null, associations: [], units: []).isEmpty)
         #expect(throws: RouterError.self) { try Parse.clients(.array([]), associations: [], units: []) }
@@ -139,10 +147,11 @@ struct ParsingTests {
 
     @Test func diagnosticsHideIdentifyingText() throws {
         let value = try WireValue(json: Data("""
-            {"02:aa:00:00:00:01": {"host_name": "secret-laptop", "ip": "192.0.2.22", "signal": -50}, "MyNetwork": true}
+            {"02:aa:00:00:00:01": {"host_name": "secret-laptop", "ip": "192.0.2.22", "signal": -50},
+             "02:aa:00:00:00:02": {"signal": -70, "list": [1, {"x": false}]}, "MyNetwork": true}
             """.utf8))
         let text = Diagnostics.outline(value)
         for leak in ["secret", "192.0.2", "02:aa", "MyNetwork"] { #expect(!text.contains(leak)) }
-        #expect(text.contains("host_name: text(13)") && text.contains("signal: int -50"))
+        #expect(text.contains("host_name (1): text") && text.contains("signal (2): int -70 to -50") && text.contains("x: false"))
     }
 }

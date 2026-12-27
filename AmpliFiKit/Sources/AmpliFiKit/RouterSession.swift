@@ -1,7 +1,6 @@
 import Foundation
 
-/// The router calls this library can make. All of them only read; there is
-/// deliberately no way to send any other method.
+/// The calls that only read.
 enum ReadCall: String, CaseIterable, Sendable {
     case boardInfo = "Device.GetSystemBoardInfo"
     case firmwareInfo = "Device.GetFirmwareInfo"
@@ -10,19 +9,34 @@ enum ReadCall: String, CaseIterable, Sendable {
     case peers = "ClusterNode.GetPeerList"
     case registeredUnits = "ClusterNode.GetRegisteredNodeList"
     case clients = "ClusterNode.GetClientInfo"
+    case clientCustomInfo = "ClusterNode.GetClientCustomInfo"
+    case accessDevices = "Device.GetScheduledAccessControlDevices"
+    case accessProfiles = "Device.GetScheduledAccessControlProfiles"
     case wifiClients = "ClusterNode.GetWifiClientInfo"
     case wifiClientsThisUnit = "Device.GetWifiClientInfo"
 
     var interface: String { String(rawValue.split(separator: ".")[0]) }
     var method: String { String(rawValue.split(separator: ".")[1]) }
 
-    /// The base64 msgpack argument: nothing, or [nil, nil].
-    var argument: String {
+    var payload: [String: WireValue] {
         switch self {
-        case .wifiClients, .wifiClientsThisUnit: Data([0x92, 0xc0, 0xc0]).base64EncodedString()
-        default: ""
+        case .clientCustomInfo, .accessDevices, .accessProfiles: ["value": .map([:])]
+        // msgpack [nil, nil]
+        case .wifiClients, .wifiClientsThisUnit: ["msgpack": .string(Data([0x92, 0xc0, 0xc0]).base64EncodedString())]
+        default: ["msgpack": .string("")]
         }
     }
+}
+
+/// The calls that change something. Together with `ReadCall`, this is
+/// everything the library can send; add nothing here casually.
+enum WriteCall: String, CaseIterable, Sendable {
+    case addAccessDevice = "Device.AddScheduledAccessControlDevices"
+    case modifyAccessDevice = "Device.ModifyScheduledAccessControlDevices"
+    case pauseClient = "ClusterNode.SetWanClientPause"
+
+    var interface: String { String(rawValue.split(separator: ".")[0]) }
+    var method: String { String(rawValue.split(separator: ".")[1]) }
 }
 
 enum ReadProperty: String, CaseIterable, Sendable {
@@ -78,8 +92,17 @@ public actor RouterSession {
     func call(_ call: ReadCall) async throws -> WireValue {
         let payload = try await send(Request(
             iface: Self.prefix + call.interface, seqId: takeSequence(), method: call.method,
-            payload: ["msgpack": .string(call.argument)]))
+            payload: call.payload))
         return try Self.result(in: payload)
+    }
+
+    func write(_ call: WriteCall, _ value: [WireValue: WireValue]) async throws {
+        let payload = try await send(Request(
+            iface: Self.prefix + call.interface, seqId: takeSequence(), method: call.method,
+            payload: ["value": .map(value)]))
+        if try Self.result(in: payload) == .bool(false) {
+            throw RouterError.refused(code: 0, message: "the change was not accepted")
+        }
     }
 
     func property(_ property: ReadProperty) async throws -> WireValue {
