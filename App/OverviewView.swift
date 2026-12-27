@@ -1,5 +1,4 @@
 import AmpliFiKit
-import Charts
 import SwiftUI
 
 struct OverviewView: View {
@@ -10,6 +9,10 @@ struct OverviewView: View {
             VStack(alignment: .leading, spacing: 16) {
                 MeshMap()
                 throughput
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 16) { breakdown }
+                    VStack(spacing: 16) { breakdown }
+                }
             }
             .padding(20)
             .frame(maxWidth: 900, alignment: .leading)
@@ -27,35 +30,49 @@ struct OverviewView: View {
                 Spacer()
                 Text("Last 5 minutes").font(.callout).foregroundStyle(.secondary)
             }
-            Chart(model.samples) { s in
-                AreaMark(x: .value("Time", s.date), y: .value("Mbps", Double(s.throughput.downKbps) / 1000))
-                    .foregroundStyle(.linearGradient(colors: [.download.opacity(0.35), .download.opacity(0.02)], startPoint: .top, endPoint: .bottom))
-                    .interpolationMethod(.monotone)
-                    .accessibilityHidden(true)
-                line(s.date, s.throughput.downKbps, "Download")
-                line(s.date, s.throughput.upKbps, "Upload")
-            }
-            .chartForegroundStyleScale(["Download": Color.download, "Upload": Color.upload])
-            .chartLegend(.hidden)
-            .chartXScale(domain: Date.now.addingTimeInterval(-300)...Date.now)
-            .chartYAxisLabel("Mbps")
-            .chartPlotStyle { $0.clipped() }
-            .frame(height: 190)
+            TrafficChart(samples: model.samples, height: 190)
         }
         .padding(20)
         .card()
     }
 
-    private func line(_ date: Date, _ kbps: Int, _ series: String) -> some ChartContent {
-        LineMark(x: .value("Time", date), y: .value("Mbps", Double(kbps) / 1000), series: .value("Direction", series))
-            .foregroundStyle(by: .value("Direction", series))
-            .interpolationMethod(.monotone)
-            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+    private var breakdown: some View {
+        let wifi = model.devices.filter(\.connection.isWiFi)
+        let signals = wifi.compactMap(\.signal).filter { $0 >= 0 }
+        let total = Double(max(model.devices.count, 1))
+        return Group {
+            group("How devices connect") {
+                count("wifi", "5 GHz Wi-Fi", model.devices.count { $0.connection == .wifi(.ghz5) }, total)
+                count("wifi", "2.4 GHz Wi-Fi", model.devices.count { $0.connection == .wifi(.ghz2) }, total)
+                count("cable.connector.horizontal", "Ethernet", model.devices.count { $0.connection == .wired }, total)
+            }
+            group("Wi-Fi signal") {
+                let all = Double(max(signals.count, 1))
+                count("wifi", "Strong, 60% or more", signals.count { $0 >= 60 }, all, .green)
+                count("wifi", "Fair, 35–59%", signals.count { (35..<60).contains($0) }, all, .yellow)
+                count("wifi.exclamationmark", "Weak, under 35%", signals.count { $0 < 35 }, all, .orange)
+            }
+        }
+    }
+
+    private func group(_ title: String, @ViewBuilder _ rows: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.headline)
+            rows()
+        }
+        .padding(16)
+        .frame(minWidth: 350, maxWidth: .infinity, alignment: .leading)
+        .card()
+    }
+
+    private func count(_ icon: String, _ name: String, _ n: Int, _ total: Double, _ color: Color = .download) -> some View {
+        BarRow(icon: icon, name: name, parts: [(Double(n) / total, color)], value: "\(n)", iconColor: color)
     }
 
     private func rate(_ label: String, _ icon: String, _ kbps: Int?, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Label(label, systemImage: icon).font(.callout.weight(.medium)).foregroundStyle(color)
+            Label { Text("Internet \(label.lowercased())") } icon: { Image(systemName: icon).foregroundStyle(color) }
+                .font(.callout.weight(.medium)).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(kbps.map { (Double($0) / 1000).formatted(.number.precision(.fractionLength(1))) } ?? "—")
                     .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())

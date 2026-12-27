@@ -5,7 +5,7 @@ import SwiftUI
 struct MeshMap: View {
     @Environment(RouterModel.self) private var model
 
-    private let rowHeight: CGFloat = 116
+    private let rowHeight: CGFloat = 148
     private let spacing: CGFloat = 12
 
     var body: some View {
@@ -62,11 +62,22 @@ struct MeshMap: View {
 }
 
 private struct UnitCard: View {
+    @Environment(RouterModel.self) private var model
     let unit: MeshUnit
     let devices: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        Button {
+            model.trafficUnit = unit.isOnline ? unit.name : nil
+            model.section = .traffic
+        } label: { content }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows its traffic")
+    }
+
+    private var content: some View {
+        let points = model.points(unit: unit.name)
+        return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
                 Image(systemName: unit.role == .router ? "wifi.router.fill" : "dot.radiowaves.left.and.right")
                     .foregroundStyle(unit.isOnline ? Color.download : Color.secondary)
@@ -84,13 +95,21 @@ private struct UnitCard: View {
                 }
             }
             Spacer(minLength: 0)
-            Text(unit.ip?.description ?? "No address").monospacedDigit().textSelection(.enabled)
+            Text(unit.ip?.description ?? "No address").monospacedDigit()
+            if unit.isOnline {
+                HStack(spacing: 8) {
+                    SpeedLabels(speed: points.last?.throughput).font(.caption)
+                    Spacer(minLength: 0)
+                }
+                Sparkline(samples: points).frame(height: 18)
+            }
             ForEach(details, id: \.self) { Text($0).font(.callout).foregroundStyle(.secondary).lineLimit(1) }
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .card()
-        .help(unit.firmware ?? unit.model ?? "")
+        .contentShape(.rect)
+        .help([unit.firmware ?? unit.model, "Click to see its traffic"].compactMap(\.self).joined(separator: "\n"))
         .accessibilityElement(children: .combine)
     }
 

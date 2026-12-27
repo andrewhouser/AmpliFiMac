@@ -60,9 +60,9 @@ struct SessionTests {
     /// Widening what the app can change should be a deliberate act.
     @Test func onlyKnownCallsCanChangeAnything() {
         #expect(Set(WriteCall.allCases.map(\.method)) == [
-            "AddScheduledAccessControlDevices", "ModifyScheduledAccessControlDevices", "SetWanClientPause"])
+            "AddScheduledAccessControlDevices", "ModifyScheduledAccessControlDevices", "SetWanClientPause", "SpeedTestRun"])
         for call in ReadCall.allCases {
-            #expect(call.method.hasPrefix("Get") || call == .internetCheck)
+            #expect(call.method.hasPrefix("Get") || call == .internetCheck || call == .speedTestStatus)
         }
     }
 }

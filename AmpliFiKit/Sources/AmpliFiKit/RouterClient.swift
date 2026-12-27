@@ -23,6 +23,12 @@ public struct RouterClient: Sendable {
         try Parse.internet(await session.call(.internetCheck))
     }
 
+    /// Starts the router's own speed test; follow it with `speedTest()`.
+    public func startSpeedTest() async throws { try await session.write(.startSpeedTest) }
+
+    /// The running speed test, or the last one.
+    public func speedTest() async throws -> SpeedTest { try Parse.speedTest(await session.call(.speedTestStatus)) }
+
     /// Every unit in the mesh, the router first. Units that are registered but
     /// not connected are included as offline.
     public func units(host: String, discovered: [DiscoveredUnit] = []) async throws -> [MeshUnit] {

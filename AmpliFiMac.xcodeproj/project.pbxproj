@@ -9,20 +9,25 @@
 /* Begin PBXBuildFile section */
 		0EF46D1D2A359231C41E5050 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 861029E0F0B851D75F0E03C8 /* OverviewView.swift */; };
 		0FA04DFBF8E519553BD7EC75 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA815702A8ADCC788A0B572 /* DiagnosticsView.swift */; };
+		1C3BA9DF4D68F8E645840C23 /* Charts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE9BCC26698EA2FAD7025A63 /* Charts.swift */; };
 		26BE90BAD3713E9A0EEF9628 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D39D9568DF6931AC3FC73F8A /* SignInView.swift */; };
 		282D71256A466CD59B65F7A2 /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 479EE46AEFBAE6AF6C226A13 /* Style.swift */; };
 		439A23AADF11BB525AEC85AD /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = EE5DB3713B24035AA6FCEBE4 /* AppIcon.icon */; };
 		552EC404E063B7A610FF6A88 /* AmpliFiKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1F186257692D77615D6BE3F6 /* AmpliFiKit */; };
 		753D675D9801123CE132FD33 /* AmpliFiMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 909D93443EBE06AEBE63F017 /* AmpliFiMacApp.swift */; };
+		88A13074BCB1AF6DA6EA9696 /* DeviceInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3B88C9608E7AD9BC016BF41 /* DeviceInspector.swift */; };
+		9ECE26FAE0E81368C6BE5224 /* TrafficView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23450533D8D02429077EE628 /* TrafficView.swift */; };
 		A9110E6565BDF0309A5C70F8 /* MeshMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CE1DE9A976FB00C7658C37E /* MeshMap.swift */; };
 		BC757AFCAA46945A514364BA /* DevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C772A17943AC84448BEC1D /* DevicesView.swift */; };
 		D6A20478FEBA87563381C2C8 /* RouterModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6125FE3A6790BBEEB451DA91 /* RouterModel.swift */; };
 		D7A4E3263379DD393C078A00 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ADB0741EC90EF3977D2FB632 /* Assets.xcassets */; };
 		DFECA984EE37A1DD604DBFFC /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82F3CF2D9C250825A4A174DC /* Keychain.swift */; };
+		EABFD7BF9B8E03A25C5A0A8A /* SpeedTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0E2C9826F784F2D9F2E1FF1 /* SpeedTestView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		1A4425ACEEC61A865E072700 /* AmpliFiMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AmpliFiMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		23450533D8D02429077EE628 /* TrafficView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficView.swift; sourceTree = "<group>"; };
 		250E6751ABA028C9392A2C2D /* AmpliFiMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AmpliFiMac.entitlements; sourceTree = "<group>"; };
 		479EE46AEFBAE6AF6C226A13 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
 		6125FE3A6790BBEEB451DA91 /* RouterModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterModel.swift; sourceTree = "<group>"; };
@@ -32,9 +37,12 @@
 		8443F5154453F211D853DF2B /* AmpliFiKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AmpliFiKit; path = AmpliFiKit; sourceTree = SOURCE_ROOT; };
 		861029E0F0B851D75F0E03C8 /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
 		909D93443EBE06AEBE63F017 /* AmpliFiMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmpliFiMacApp.swift; sourceTree = "<group>"; };
+		A0E2C9826F784F2D9F2E1FF1 /* SpeedTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedTestView.swift; sourceTree = "<group>"; };
 		ADB0741EC90EF3977D2FB632 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AEA815702A8ADCC788A0B572 /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
 		D39D9568DF6931AC3FC73F8A /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		DE9BCC26698EA2FAD7025A63 /* Charts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Charts.swift; sourceTree = "<group>"; };
+		E3B88C9608E7AD9BC016BF41 /* DeviceInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceInspector.swift; sourceTree = "<group>"; };
 		EE5DB3713B24035AA6FCEBE4 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -65,6 +73,8 @@
 				909D93443EBE06AEBE63F017 /* AmpliFiMacApp.swift */,
 				EE5DB3713B24035AA6FCEBE4 /* AppIcon.icon */,
 				ADB0741EC90EF3977D2FB632 /* Assets.xcassets */,
+				DE9BCC26698EA2FAD7025A63 /* Charts.swift */,
+				E3B88C9608E7AD9BC016BF41 /* DeviceInspector.swift */,
 				76C772A17943AC84448BEC1D /* DevicesView.swift */,
 				AEA815702A8ADCC788A0B572 /* DiagnosticsView.swift */,
 				82F3CF2D9C250825A4A174DC /* Keychain.swift */,
@@ -72,7 +82,9 @@
 				861029E0F0B851D75F0E03C8 /* OverviewView.swift */,
 				6125FE3A6790BBEEB451DA91 /* RouterModel.swift */,
 				D39D9568DF6931AC3FC73F8A /* SignInView.swift */,
+				A0E2C9826F784F2D9F2E1FF1 /* SpeedTestView.swift */,
 				479EE46AEFBAE6AF6C226A13 /* Style.swift */,
+				23450533D8D02429077EE628 /* TrafficView.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -172,6 +184,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				753D675D9801123CE132FD33 /* AmpliFiMacApp.swift in Sources */,
+				1C3BA9DF4D68F8E645840C23 /* Charts.swift in Sources */,
+				88A13074BCB1AF6DA6EA9696 /* DeviceInspector.swift in Sources */,
 				BC757AFCAA46945A514364BA /* DevicesView.swift in Sources */,
 				0FA04DFBF8E519553BD7EC75 /* DiagnosticsView.swift in Sources */,
 				DFECA984EE37A1DD604DBFFC /* Keychain.swift in Sources */,
@@ -179,7 +193,9 @@
 				0EF46D1D2A359231C41E5050 /* OverviewView.swift in Sources */,
 				D6A20478FEBA87563381C2C8 /* RouterModel.swift in Sources */,
 				26BE90BAD3713E9A0EEF9628 /* SignInView.swift in Sources */,
+				EABFD7BF9B8E03A25C5A0A8A /* SpeedTestView.swift in Sources */,
 				282D71256A466CD59B65F7A2 /* Style.swift in Sources */,
+				9ECE26FAE0E81368C6BE5224 /* TrafficView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

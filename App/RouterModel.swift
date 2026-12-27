@@ -8,6 +8,18 @@ final class RouterModel {
     /// Commands for the selected device, set by the device list for the menu bar.
     var deviceMenu: (() -> AnyView)?
 
+    enum Section: Hashable { case overview, traffic, devices, speedTest }
+    var section: Section? = .overview
+    /// The unit shown on the Traffic screen; nil for all of them.
+    var trafficUnit: String?
+
+    /// Wi-Fi speeds at one moment.
+    struct TrafficSample {
+        let date: Date
+        let devices: [MACAddress: Throughput]
+        let units: [String: Throughput]
+    }
+
     enum Phase: Equatable {
         case signedOut
         case connecting
@@ -33,6 +45,13 @@ final class RouterModel {
     private(set) var internet: InternetStatus?
     private(set) var samples: [Sample] = []
     private(set) var updated: Date?
+    private(set) var traffic: [TrafficSample] = []
+    private(set) var speedTest: SpeedTest?
+    private(set) var speedTestError: String?
+    private(set) var isTestingSpeed = false
+    private(set) var speedHistory: [SpeedTest] = UserDefaults.standard.data(forKey: "speedHistory")
+        .flatMap { try? JSONDecoder().decode([SpeedTest].self, from: $0) } ?? []
+    private var tracker = TrafficTracker()
     private(set) var host = UserDefaults.standard.string(forKey: "host") ?? ""
 
     private var client: RouterClient?
@@ -96,6 +115,72 @@ final class RouterModel {
 
     private func refreshDevices() async throws { devices = try await connected().clients(units: units) }
 
+    private func recordTraffic() {
+        let speeds = tracker.update(devices, at: .now)
+        guard !speeds.isEmpty else { return }
+        var units: [String: Throughput] = [:]
+        for d in devices {
+            guard let unit = d.unitName, let s = speeds[d.id] else { continue }
+            units[unit, default: Throughput(downKbps: 0, upKbps: 0)].downKbps += s.downKbps
+            units[unit]?.upKbps += s.upKbps
+        }
+        traffic.append(TrafficSample(date: .now, devices: speeds, units: units))
+        traffic.removeAll { $0.date < .now.addingTimeInterval(-300) }
+    }
+
+    func points(unit: String) -> [Sample] {
+        traffic.compactMap { s in s.units[unit].map { Sample(date: s.date, throughput: $0) } }
+    }
+
+    func points(device: MACAddress) -> [Sample] {
+        traffic.compactMap { s in s.devices[device].map { Sample(date: s.date, throughput: $0) } }
+    }
+
+    func currentSpeed(_ device: MACAddress) -> Throughput {
+        traffic.last?.devices[device] ?? Throughput(downKbps: 0, upKbps: 0)
+    }
+
+    func runSpeedTest() async {
+        guard !isTestingSpeed else { return }
+        isTestingSpeed = true
+        speedTestError = nil
+        speedTest = SpeedTest(phase: .preparing)
+        defer { isTestingSpeed = false }
+        do {
+            let client = try connected()
+            let previous = try await client.speedTest()
+            try await client.startSpeedTest()
+            let started = Date.now
+            var ran = false
+            while true {
+                try await Task.sleep(for: .seconds(1))
+                let status = try await client.speedTest()
+                let elapsed = Date.now.timeIntervalSince(started)
+                if status.phase != .idle {
+                    ran = true
+                    speedTest = status
+                } else if ran || (status.date != previous.date && status.date != nil) {
+                    guard status.succeeded != false else { throw RouterError.refused(code: 0, message: "the speed test failed") }
+                    speedTest = status
+                    remember(status)
+                    return
+                } else if elapsed > 20 {
+                    throw RouterError.refused(code: 0, message: "the speed test did not start")
+                }
+                if elapsed > 120 { throw RouterError.timedOut }
+            }
+        } catch {
+            speedTest = nil
+            speedTestError = error.localizedDescription
+        }
+    }
+
+    private func remember(_ test: SpeedTest) {
+        guard test.succeeded == true, test.downKbps > 0, let date = test.date, !speedHistory.contains(where: { $0.date == date }) else { return }
+        speedHistory = Array((speedHistory + [test]).sorted { $0.date ?? .distantPast < $1.date ?? .distantPast }.suffix(100))
+        UserDefaults.standard.set(try? JSONEncoder().encode(speedHistory), forKey: "speedHistory")
+    }
+
     func diagnostics() async throws -> String {
         try await connected().diagnostics()
     }
@@ -110,6 +195,10 @@ final class RouterModel {
         devices = []
         internet = nil
         samples = []
+        traffic = []
+        tracker = TrafficTracker()
+        speedTest = nil
+        speedTestError = nil
         updated = nil
         dataError = nil
     }
@@ -155,7 +244,7 @@ final class RouterModel {
         }
     }
 
-    /// Throughput every 3 s, devices and units every 9 s, internet every 60 s.
+    /// Throughput and devices every 3 s, units every 9 s, internet every 60 s.
     private func poll(_ client: RouterClient) async throws {
         var tick = 0
         while !Task.isCancelled {
@@ -176,9 +265,13 @@ final class RouterModel {
             }
             if tick % 3 == 0 {
                 try await part("Units") { units = try await client.units(host: host, discovered: discovered) }
-                try await part("Devices") { devices = try await client.clients(units: units) }
-                dataError = problem
             }
+            try await part("Devices") {
+                devices = try await client.clients(units: units)
+                recordTraffic()
+            }
+            if tick == 0, let last = try? await client.speedTest(), last.phase == .idle { remember(last) }
+            if tick % 3 == 0 || problem != nil { dataError = problem }
             if tick % 20 == 0 {
                 try await part("Internet") { internet = try await client.internet() }
                 dataError = problem ?? dataError
@@ -217,6 +310,22 @@ final class RouterModel {
         samples = (0..<100).map { i in
             Sample(date: .now.addingTimeInterval(Double(i - 100) * 3), throughput: Throughput(
                 downKbps: Int(40_000 + 30_000 * sin(Double(i) / 9)), upKbps: Int(9_000 + 4_000 * cos(Double(i) / 6))))
+        }
+        traffic = (0..<100).map { i in
+            var speeds: [MACAddress: Throughput] = [:]
+            var units: [String: Throughput] = [:]
+            for (n, d) in devices.enumerated() where d.connection.isWiFi {
+                let wave = max(0, sin(Double(i) / Double(5 + n % 7) + Double(n)))
+                let s = Throughput(downKbps: Int(wave * 24_000 / Double(n + 1)), upKbps: Int(wave * 5_000 / Double(n + 1)))
+                speeds[d.id] = s
+                units[d.unitName!, default: Throughput(downKbps: 0, upKbps: 0)].downKbps += s.downKbps
+                units[d.unitName!]?.upKbps += s.upKbps
+            }
+            return TrafficSample(date: .now.addingTimeInterval(Double(i - 100) * 3), devices: speeds, units: units)
+        }
+        speedHistory = (0..<8).map { i in
+            SpeedTest(phase: .idle, succeeded: true, latency: 9 + i % 4, downKbps: 780_000 + i * 17_000 % 120_000, upKbps: 38_000 + i * 900 % 4_000,
+                      date: .now.addingTimeInterval(Double(i - 8) * 86_400), server: "Example ISP, Springfield")
         }
         updated = .now
         phase = .connected

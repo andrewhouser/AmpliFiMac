@@ -12,6 +12,7 @@ enum ReadCall: String, CaseIterable, Sendable {
     case clientCustomInfo = "ClusterNode.GetClientCustomInfo"
     case accessDevices = "Device.GetScheduledAccessControlDevices"
     case accessProfiles = "Device.GetScheduledAccessControlProfiles"
+    case speedTestStatus = "Device.SpeedTestGetStatus"
     case wifiClients = "ClusterNode.GetWifiClientInfo"
     case wifiClientsThisUnit = "Device.GetWifiClientInfo"
 
@@ -34,6 +35,8 @@ enum WriteCall: String, CaseIterable, Sendable {
     case addAccessDevice = "Device.AddScheduledAccessControlDevices"
     case modifyAccessDevice = "Device.ModifyScheduledAccessControlDevices"
     case pauseClient = "ClusterNode.SetWanClientPause"
+    /// Changes no setting, but uses the internet connection for a while.
+    case startSpeedTest = "Device.SpeedTestRun"
 
     var interface: String { String(rawValue.split(separator: ".")[0]) }
     var method: String { String(rawValue.split(separator: ".")[1]) }
@@ -96,10 +99,10 @@ public actor RouterSession {
         return try Self.result(in: payload)
     }
 
-    func write(_ call: WriteCall, _ value: [WireValue: WireValue]) async throws {
+    func write(_ call: WriteCall, _ value: [WireValue: WireValue]? = nil) async throws {
         let payload = try await send(Request(
             iface: Self.prefix + call.interface, seqId: takeSequence(), method: call.method,
-            payload: ["value": .map(value)]))
+            payload: value.map { ["value": .map($0)] } ?? ["msgpack": .string("")]))
         if try Self.result(in: payload) == .bool(false) {
             throw RouterError.refused(code: 0, message: "the change was not accepted")
         }

@@ -2,8 +2,8 @@ import AmpliFiKit
 import SwiftUI
 
 extension Color {
-    static let download = adaptive(light: 0x0A857A, dark: 0x3AD9C3)
-    static let upload = adaptive(light: 0xB85C00, dark: 0xFFB259)
+    static let download = adaptive(light: 0x008C7E, dark: 0x1FA896)
+    static let upload = adaptive(light: 0xB85C00, dark: 0xD0812A)
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
@@ -11,6 +11,13 @@ extension Color {
             return NSColor(srgbRed: Double(hex >> 16 & 0xff) / 255, green: Double(hex >> 8 & 0xff) / 255,
                            blue: Double(hex & 0xff) / 255, alpha: 1)
         })
+    }
+}
+
+extension Int {
+    /// This many kbps, in words.
+    var speedText: String {
+        self < 1000 ? "\(self) kbps" : (Double(self) / 1000).formatted(.number.precision(.fractionLength(self < 100_000 ? 1 : 0))) + " Mbps"
     }
 }
 

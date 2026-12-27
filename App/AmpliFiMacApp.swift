@@ -41,28 +41,30 @@ struct RouterCommands: Commands {
 
 struct RootView: View {
     @Environment(RouterModel.self) private var model
-    @State private var section: Section? = .devices
-
-    enum Section: Hashable { case overview, devices }
 
     var body: some View {
+        @Bindable var model = model
         if model.phase == .signedOut || (model.phase == .connecting && model.units.isEmpty) {
             SignInView()
         } else {
             NavigationSplitView {
-                List(selection: $section) {
-                    Label("Overview", systemImage: "wifi.router").tag(Section.overview)
+                List(selection: $model.section) {
+                    Label("Overview", systemImage: "wifi.router").tag(RouterModel.Section.overview)
+                    Label("Traffic", systemImage: "chart.xyaxis.line").tag(RouterModel.Section.traffic)
                     Label("Devices", systemImage: "laptopcomputer.and.iphone")
                         .badge(model.devices.count)
-                        .tag(Section.devices)
+                        .tag(RouterModel.Section.devices)
+                    Label("Speed Test", systemImage: "gauge.with.needle").tag(RouterModel.Section.speedTest)
                 }
                 .navigationSplitViewColumnWidth(min: 130, ideal: 150)
             } detail: {
                 VStack(spacing: 0) {
                     StatusBanner()
-                    switch section ?? .devices {
+                    switch model.section ?? .overview {
                     case .overview: OverviewView()
+                    case .traffic: TrafficView()
                     case .devices: DevicesView()
+                    case .speedTest: SpeedTestView()
                     }
                 }
             }

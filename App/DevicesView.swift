@@ -13,6 +13,8 @@ struct DevicesView: View {
     @State private var pausing: ClientDevice?
     @State private var failure: String?
 
+    @AppStorage("showInspector") private var showInspector = true
+
     enum Filter: String, CaseIterable { case all = "All", wifi = "Wi-Fi", wired = "Ethernet" }
 
     private var rows: [ClientDevice] {
@@ -35,6 +37,11 @@ struct DevicesView: View {
                     ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
+                Button("Device Details", systemImage: "sidebar.trailing") { showInspector.toggle() }
+            }
+            .inspector(isPresented: $showInspector) {
+                DeviceInspector(device: selection.count == 1 ? model.devices.first { selection.contains($0.id) } : nil)
+                    .inspectorColumnWidth(min: 240, ideal: 270, max: 360)
             }
             .onChange(of: [selection, Set(model.devices.filter(\.isPaused).map(\.id))], initial: true) {
                 model.deviceMenu = selection.isEmpty ? nil : { AnyView(menu(selection)) }
